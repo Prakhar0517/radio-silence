@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radio Silence</title>
+<style>
+:root{--night:#14233a;--street:#22375a;--block:#0f1b2f;--fog:#a9bbd6;--dim:#8196b8;--lamp:#ffb648;--gate:#fff1cf;--rot:#93b58a;--blood:#ff7d6e;
+  --sign:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--night);color:var(--fog);font:16px/1.45 var(--sign)}
+body{margin:0;padding:20px clamp(14px,3vw,40px) 96px;max-width:1500px;margin-inline:auto}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 28px;margin-bottom:14px}
+h1{font-size:34px;line-height:1.1;margin:0;color:var(--gate);font-weight:700}
+header p{margin:0;font-size:19px}
+header b{color:var(--gate);font-variant-numeric:tabular-nums}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:18px}
+#map{width:100%;height:min(60vh,560px);display:block;background:var(--block)}
+#radio{height:min(60vh,560px);overflow-y:auto;padding-right:8px}
+.who{color:var(--dim);font-size:14px}
+.msg{margin:0 0 12px;max-width:60ch}
+.msg p{margin:0;font-size:18px;color:#dfe8f6}
+.msg.wall p{color:var(--lamp);font-size:21px;line-height:1.3}
+.static{background:repeating-linear-gradient(90deg,var(--dim) 0 2px,transparent 2px 4px);color:transparent;border-radius:2px;user-select:none}
+.msg .private{display:none;font-size:15px;color:var(--fog);border-left:3px solid var(--street);padding-left:10px;margin-top:4px}
+.show-private .private{display:block!important}
+.end{font-size:20px;color:var(--gate)} .end.bad{color:var(--blood)}
+h2{font-size:20px;margin:20px 0 8px;color:var(--gate);font-weight:600}
+#words{display:flex;flex-wrap:wrap-reverse;gap:3px;align-content:flex-start}
+#words span{padding:1px 7px 2px;font-size:14px;background:var(--block);color:var(--dim);transition:background .8s,color .8s}
+#words span.lit{background:var(--lamp);color:#2a1800;transition:none}
+#controls{position:fixed;inset:auto 0 0 0;background:var(--block);border-top:2px solid var(--street);padding:10px clamp(14px,3vw,40px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+button,select{font:inherit;color:var(--night);background:var(--lamp);border:0;border-radius:4px;padding:6px 16px;min-height:36px;cursor:pointer}
+select{background:var(--street);color:var(--gate);padding:6px 10px}
+#play{min-width:84px;font-weight:700}
+#night{flex:1;min-width:140px;accent-color:var(--lamp)}
+label{display:flex;align-items:center;gap:8px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--lamp)}
+:focus-visible{outline:3px solid var(--gate);outline-offset:2px}
+.frame #controls{display:none}.frame body{padding:14px 18px;overflow:hidden;height:100vh}
+.frame #map,.frame #radio{height:370px;overflow:hidden}.frame h1{font-size:28px}.frame h2{margin:10px 0 6px}
+@media(max-width:800px){main{grid-template-columns:1fr}#map{height:42vh}#radio{height:auto;max-height:46vh}body{padding-bottom:170px}}
+</style>
+</head>
+<body>
+<header><h1>Radio Silence</h1><p id="stats" aria-live="off"></p></header>
+<main>
+  <canvas id="map" role="img" aria-label="The dark streets from above, with tonight's survivor walking toward the city gate"></canvas>
+  <section id="radio" aria-label="The radio" tabindex="0"></section>
+</main>
+<h2>Every word the wall has used. Lit words are being said now, dark words are gone for good.</h2>
+<div id="words"></div>
+<div id="controls">
+  <button id="play">Play</button>
+  <label>Night <input id="night" type="range" min="0" value="0"></label>
+  <label>Speed <select id="speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option><option value="10">10x</option></select></label>
+  <label><input id="private" type="checkbox"> Show the wall's plan and what the survivor understood</label>
+  <label id="gamepick" hidden>Game <select id="game"></select></label>
+</div>
+<script>
+const GAMES = /*DATA*/[];
+const $ = id => document.getElementById(id), cv = $("map"), cx = cv.getContext("2d");
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const TURN = {left:-1, ahead:0, right:1}, HEAD = [[0,1],[1,0],[0,-1],[-1,0]];
+const S = {g:0, n:0, t:0, playing:false, speed:1};
+let last = 0, drawn = "";
+const hash = (...a) => { let h = 7; for (const c of a.join("/")) h = (h*31 + c.charCodeAt(0)) >>> 0; h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995) >>> 0; return ((h ^ h >>> 15) >>> 0) / 4294967296; };
+
+// Work out when everything happens: each night is a list of beats, in seconds.
+for (const g of GAMES) {
+  const lost = []; let saved = 0, used = 0, words = [];
+  for (const n of g.nights) {
+    n.lostBefore = lost.slice(); n.savedBefore = saved; n.usedBefore = used; n.wordsBefore = words.length;
+    let t = 0, at = 0; n.beats = [{kind:"open", t, len:3, from:-1, path:[]}]; t = 3;
+    for (const s of n.steps) {
+      const b = {...s, t, from:at};
+      if (s.kind === "wall") { b.len = Math.min(6.5, 1.8 + .3*s.heard.split(" ").length); used = s.used; for (const w of s.new) words.push(w); b.wordsTo = words.length; }
+      else {
+        b.path = []; b.delay = Math.min(4, 1.4 + .1*s.said.split(" ").length);
+        for (const w of s.go) { if (at >= n.route.length) break; const ok = w === n.route[at]; b.path.push({corner:at, way:w, ok}); if (!ok) break; at++; }
+        b.len = b.delay + .75*b.path.length + .4;
+      }
+      n.beats.push(b); t += b.len;
+    }
+    n.beats.push({kind:"end", t, len:3}); n.length = t + 3;
+    if (n.saved) saved++; if (n.bitten) lost.push({name:n.name, night:n.night});
+  }
+  g.words = words;
+}
+const game = () => GAMES[S.g], night = () => game().nights[S.n];
+
+function facing(n, corner) { const a = n.points[corner], b = n.points[corner+1]; return HEAD.findIndex(h => h[0] === b[0]-a[0] && h[1] === b[1]-a[1]); }
+function wrong(n, corner, way) { const h = HEAD[(facing(n, corner) + TURN[way] + 4) % 4], p = n.points[corner+1]; return {p, h}; }
+const mix = (a, b, k) => [a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k];
+
+function survivor(n, t) {
+  let pos = n.points[0], dir = 0, trail = [n.points[0]], bitten = false;
+  for (const b of n.beats) {
+    if (b.t > t) break;
+    if (b.kind === "open") { const k = Math.min(1, (t-b.t)/2); pos = mix(n.points[0], n.points[1], k); if (k === 1) trail.push(n.points[1]); }
+    for (const [i, m] of (b.path || []).entries()) {
+      const k = Math.min(1, Math.max(0, (t - b.t - b.delay)/.75 - i)); if (k <= 0) break;
+      const from = n.points[m.corner+1];
+      if (m.ok) { const to = n.points[m.corner+2]; pos = mix(from, to, k); dir = facing(n, m.corner+1); if (k === 1) trail.push(to); }
+      else { const w = wrong(n, m.corner, m.way); pos = [from[0]+w.h[0]*.4*k, from[1]+w.h[1]*.4*k]; dir = HEAD.indexOf(w.h); bitten = k === 1; }
+    }
+    if (b.kind === "end" && n.bitten) bitten = true;
+  }
+  return {pos, dir, trail, bitten};
+}
+
+function drawMap() {
+  const n = night(), t = S.t, r = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W*r) || cv.height !== Math.round(H*r)) { cv.width = Math.round(W*r); cv.height = Math.round(H*r); }
+  cx.setTransform(r,0,0,r,0,0);
+  const xs = n.points.map(p => p[0]), ys = n.points.map(p => p[1]);
+  const x0 = Math.min(...xs)-.9, x1 = Math.max(...xs)+.9, y0 = Math.min(...ys)-.9, y1 = Math.max(...ys)+.9;
+  const u = Math.min(W/(x1-x0), H/(y1-y0), 120), mx = (x0+x1)/2, my = (y0+y1)/2;
+  const P = p => [W/2 + (p[0]-mx)*u, H/2 - (p[1]-my)*u];
+  cx.fillStyle = "#1b2d4a"; cx.fillRect(0,0,W,H);
+  const cw = Math.ceil(W/u/2)+1, ch = Math.ceil(H/u/2)+1;
+  for (let i = Math.floor(mx-cw); i <= mx+cw; i++) for (let j = Math.floor(my-ch); j <= my+ch; j++)
+    for (let q = 0; q < 4; q++) { // four roofs to a block
+      const [a,b] = P([i+.15+(q%2)*.36, j+.85-(q>>1)*.36]), v = hash(i,j,q);
+      cx.fillStyle = `rgb(${11+v*8|0},${20+v*11|0},${36+v*15|0})`; cx.fillRect(a, b, u*.34, u*.34);
+    }
+  const me = survivor(n, t), here = P(me.pos);
+  // lamp light around the survivor
+  let glow = cx.createRadialGradient(...here, 0, ...here, u*1.3);
+  glow.addColorStop(0, me.bitten ? "rgba(255,90,70,.35)" : "rgba(255,190,90,.42)"); glow.addColorStop(1, "rgba(255,190,90,0)");
+  cx.fillStyle = glow; cx.fillRect(0,0,W,H);
+  // where they have walked
+  cx.strokeStyle = "rgba(255,182,72,.55)"; cx.lineWidth = Math.max(2,u*.04); cx.setLineDash([u*.09,u*.09]); cx.beginPath();
+  me.trail.concat([me.pos]).forEach((p,i) => i ? cx.lineTo(...P(p)) : cx.moveTo(...P(p))); cx.stroke(); cx.setLineDash([]);
+  // the city wall and its gate
+  const g = P(n.points.at(-1)), h = HEAD[facing(n, n.points.length-2)];
+  cx.save(); cx.translate(...g); cx.rotate(Math.atan2(h[0], h[1]));
+  glow = cx.createRadialGradient(0,0,0,0,0,u); glow.addColorStop(0,"rgba(255,241,207,.6)"); glow.addColorStop(1,"rgba(255,241,207,0)");
+  cx.fillStyle = glow; cx.fillRect(-u,-u,2*u,2*u);
+  cx.fillStyle = "#c9b98e"; cx.fillRect(-u*.5,-u*.14,u*.34,u*.15); cx.fillRect(u*.16,-u*.14,u*.34,u*.15);
+  cx.fillStyle = "#fff1cf"; cx.fillRect(-u*.24,-u*.2,u*.1,u*.27); cx.fillRect(u*.14,-u*.2,u*.1,u*.27);
+  cx.restore();
+  // zombies down every wrong street; the people lost before walk among them
+  const spots = [];
+  n.route.forEach((safe, c) => { for (const w of ["left","ahead","right"]) if (w !== safe) spots.push({c, w}); });
+  const free = spots.map((_, i) => i).sort((a, b) => hash(n.night,a) - hash(n.night,b)), names = {};
+  n.lostBefore.forEach((p, i) => names[free[i]] = p.name);
+  const tags = [];
+  spots.forEach((s, i) => {
+    const {p, h} = wrong(n, s.c, s.w), sway = calm ? 0 : Math.sin(t*1.3 + i*2.1)*.035, count = names[i] ? 1 : 1 + (hash(i,n.night) > .5);
+    for (let k = 0; k < count; k++) {
+      const d = .4 + k*.13, side = (k ? .09 : -.02) + sway, at = P([p[0]+h[0]*d + h[1]*side, p[1]+h[1]*d - h[0]*side]);
+      figure(at, u, Math.atan2(-h[0], -h[1]) + sway*4, names[i] ? "#cfe8a9" : "#93b58a", true);
+    }
+    if (names[i]) tags.push([names[i], P([p[0]+h[0]*.4, p[1]+h[1]*.4]), "#cfe8a9"]);
+  });
+  figure(here, u*1.12, me.dir*Math.PI/2, me.bitten ? "#ff7d6e" : "#ffb648", me.bitten);
+  tags.push([n.name, here, me.bitten ? "#ff7d6e" : "#fff1cf"]);
+  cx.font = `600 ${Math.max(13, Math.min(17,u*.19))}px Bahnschrift,"DIN Alternate","Arial Narrow",sans-serif`; cx.textAlign = "center"; cx.lineWidth = 4; cx.strokeStyle = "#0f1b2f"; cx.lineJoin = "round";
+  for (const [name, [x,y], c] of tags) { cx.strokeText(name, x, y - u*.17 - 3); cx.fillStyle = c; cx.fillText(name, x, y - u*.17 - 3); }
+}
+function figure([x, y], u, angle, color, reaching) { // someone seen from above
+  cx.save(); cx.translate(x, y); cx.rotate(angle); cx.fillStyle = cx.strokeStyle = color; cx.lineWidth = u*.035; cx.lineCap = "round";
+  if (reaching) { cx.beginPath(); cx.moveTo(-u*.07,0); cx.lineTo(-u*.05,-u*.14); cx.moveTo(u*.07,0); cx.lineTo(u*.06,-u*.12); cx.stroke(); }
+  cx.beginPath(); cx.ellipse(0,0,u*.1,u*.055,0,0,7); cx.fill();
+  cx.beginPath(); cx.arc(0,-u*.012,u*.052,0,7); cx.fillStyle = "#0f1b2f"; cx.fill(); cx.beginPath(); cx.arc(0,-u*.012,u*.04,0,7); cx.fillStyle = color; cx.fill();
+  cx.restore();
+}
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+function message(cls, who, text, notes) {
+  const m = el("div", "msg " + cls); m.append(el("div", "who", who)); const p = el("p");
+  text.split("(static)").forEach((part, i) => { if (i) { const s = el("span", "static", "static"); s.title = "Lost in static"; p.append(s); } p.append(part); });
+  m.append(p); for (const n of notes) m.append(el("div", "private", n)); return m;
+}
+function drawText() {
+  const g = game(), n = night(), shown = n.beats.filter(b => b.t <= S.t), key = [S.g,S.n,shown.length].join();
+  if (key !== drawn) {
+    drawn = key; const box = $("radio"); box.replaceChildren();
+    let used = n.usedBefore, wordsTo = n.wordsBefore, wordsFrom = n.wordsBefore;
+    for (const b of shown) {
+      if (b.kind === "open") box.append(message("", `${n.name}, ${n.age}, ${n.job}`, n.opening, []));
+      if (b.kind === "wall") {
+        const notes = ["The wall's plan: " + (b.plan || "not given")], gone = [...b.repeated, ...b.not];
+        if (gone.length) notes.push("Lost in static: " + gone.join(", ")); if (b.notebook) notes.push("Notebook: " + b.notebook);
+        box.append(message("wall", "The wall", b.heard, notes)); wordsFrom = wordsTo; wordsTo = b.wordsTo; used = b.used;
+      }
+      if (b.kind === "survivor") box.append(message("", n.name, b.said || "(says nothing)", ["Understood: " + (b.understood || "not given"), "Goes: " + (b.go.join(", ") || "stays to ask")]));
+      if (b.kind === "end") box.append(el("div", n.bitten ? "end bad" : "end", n.saved ? `${n.name} is home.` : n.bitten ? `${n.name} ${n.how} and was bitten.` : "The record stops here."));
+    }
+    box.scrollTop = box.scrollHeight;
+    const ended = shown.at(-1).kind === "end", stats = $("stats"); stats.replaceChildren();
+    const lost = n.lostBefore.length + (ended && n.bitten ? 1 : 0), saved = n.savedBefore + (ended && n.saved ? 1 : 0);
+    [["Night ", n.night], ["   Saved ", saved], ["   Lost ", lost], ["   Words used ", used]].forEach(([k,v]) => stats.append(k.replaceAll(" ", "\u00a0"), el("b", "", v), " "));
+    const wall = $("words");
+    while (wall.childElementCount > wordsTo) wall.lastChild.remove();
+    while (wall.childElementCount < wordsTo) wall.append(el("span", "", g.words[wall.childElementCount]));
+    const speaking = shown.at(-1).kind === "wall";
+    [...wall.children].forEach((w, i) => w.classList.toggle("lit", speaking && i >= wordsFrom));
+    $("night").value = S.n; $("night").setAttribute("aria-valuetext", "Night " + n.night);
+  }
+}
+const draw = () => { drawText(); drawMap(); };
+function tick(now) {
+  const dt = Math.min(.1, (now-last)/1000); last = now;
+  if (S.playing) {
+    S.t += dt*S.speed;
+    if (S.t >= night().length) { if (S.n < game().nights.length-1) { S.n++; S.t = 0; } else { S.t = night().length; play(false); } }
+    draw();
+  }
+  requestAnimationFrame(tick);
+}
+function play(on) { if (on && S.n === game().nights.length-1 && S.t >= night().length) { S.n = 0; S.t = 0; } S.playing = on; $("play").textContent = on ? "Pause" : "Play"; }
+function pick(i) { S.g = i; S.n = 0; S.t = 0; $("words").replaceChildren(); $("night").max = game().nights.length-1; drawn = ""; draw(); }
+$("play").onclick = () => play(!S.playing);
+$("night").oninput = e => { S.n = +e.target.value; S.t = 0; draw(); };
+$("speed").onchange = e => S.speed = +e.target.value;
+$("private").onchange = e => { document.body.classList.toggle("show-private", e.target.checked); $("radio").scrollTop = $("radio").scrollHeight; };
+$("game").onchange = e => { play(false); pick(+e.target.value); };
+GAMES.forEach((g, i) => $("game").append(new Option(g.name, i))); $("gamepick").hidden = GAMES.length < 2;
+addEventListener("resize", draw);
+pick(0);
+const q = new URLSearchParams(location.search); // ?night=5&t=0.6 opens at a moment; &frame=1 hides the controls for the GIF
+if (q.has("frame")) document.documentElement.classList.add("frame");
+if (q.has("private")) $("private").click();
+if (q.has("night")) { S.n = Math.max(0, game().nights.findIndex(n => n.night === +q.get("night"))); S.t = q.has("sec") ? +q.get("sec") : (+q.get("t") || 0)*night().length; draw(); }
+requestAnimationFrame(t => { last = t; tick(t); });
+</script>
+</body>
+</html>
