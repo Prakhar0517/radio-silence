@@ -1432,6 +1432,16 @@ Every clue for left, ahead or right that came through and wasn't a plain directi
 
 **Night 38: the key itself failed.** The method needs three plain words to say which group means which way. Those were the words it no longer had. It used 110 words on Ravi, the most of any night, and he never learned the rule.
 
+The same voice, from the first night to the last:
+
+|  | Night 1 | Night 10 | Night 19 | Night 29 | Night 38 |
+|---|---|---|---|---|---|
+| Words gone before the call | 0 | 140 | 434 | 642 | 980 |
+| The caller | Pavel, geologist | Abel, gardener | Rosa, bus driver | Victor, history teacher | Ravi, cricket commentator |
+| The way home | ahead, left, ahead, right, ahead | right, right, left, ahead, left, left | left, ahead, ahead, ahead, right, ahead, left, left | ahead, left, left, right, left, right, ahead, left, left, ahead, right | ahead, ahead, ahead, left, right, left, left, ahead, right, left, right, ahead, right, ahead |
+| The wall's first message, as heard | affirmative. sequentially, corner by (static). onward, port, forward, starboard, straight. | Abel, sextet altogether. typical pencil grip, couple bends. wristwatch, single occasion. beeline, solitary instance. heartbeat location, double dose. | Rosa, visualize algebra. negative. windshield, thrice. positive. nonstop. subtraction, reprise. *(and 1 more message)* | history lesson, Victor. stroll these eleven faction leanings. moderates, (static), (static), royalists, (static), monarchists, (static), anarchists, (static), pragmatists, fascists. *(and 2 more messages)* | Ravi, deliveries. (static), (static), (static), whale, black, shark, dolphin, (static), grey, giraffe, crimson, (static), scarlet, (static). cities (static), beasts (static), shades off. (static) batting. *(and 6 more messages)* |
+| Result | home | home | home | home | bitten |
+
 ## 6. Anything strange
 
 *This part is my (Claude's) reading of the log, not a measurement. Quotes are checked against the log by a script.*
