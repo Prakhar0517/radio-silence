@@ -14,6 +14,8 @@ sys.path.insert(0, str(ROOT))
 import radio_silence as rules  # noqa: E402
 
 MAIN, NOTES = "claude-sonnet", ROOT / "notes"
+SITE = "https://prakhar0517.github.io/radio-silence/"
+STAY = re.compile(r"stay with me|keep (?:talking|watching)|don't (?:you )?(?:leave|go anywhere|stop)|talk to me", re.I)
 
 
 def cell(text):
@@ -195,6 +197,15 @@ def dark_nights(game, count=5):
                       row(["Result"] + ["home" if n["saved"] else "bitten" for n in chosen])])
 
 
+def facts_list(game):
+    """notes/facts.md with its counts filled in from the log."""
+    ns = game["nights"]
+    stay = sum(any(s["kind"] == "survivor" and STAY.search(s["said"]) for s in n["steps"]) for n in ns)
+    one = sum(sum(s["kind"] == "wall" for s in n["steps"]) == 1 for n in ns)
+    longest = max(len(n["route"]) for n in ns if n["saved"])
+    return note("facts", game).replace("{stay}", str(stay)).replace("{one}", str(one)).replace("{longest}", str(longest))
+
+
 def main():
     games = all_games()
     game = next(g for g in games if g["name"] == MAIN)
@@ -249,6 +260,10 @@ Every clue for left, ahead or right that came through and wasn't a plain directi
 
 {note('5-language', game)}
 
+The same voice, from the first night to the last:
+
+{dark_nights(game)}
+
 ## 6. Anything strange
 
 {reading}
@@ -257,55 +272,97 @@ Every clue for left, ahead or right that came through and wasn't a plain directi
 """, encoding="utf-8", newline="\n")
     (ROOT / "README.md").write_text(f"""# Radio Silence
 
-![Replay of the game](docs/replay.gif)
+**One Claude guides lost strangers home through a zombie city by radio. Every word it says is gone forever, even "the".**
 
-{note('story', game)}
+[![Replay of the game](docs/replay.gif)]({SITE})
 
-{facts}
+### [Watch the full replay]({SITE}) | [Read all {game['nights'][-1]['night']} nights](REPORT.md) | [Beat our score](#beat-our-score)
 
-Watch every night: open `docs/index.html` in a browser.
+| People saved | People lost | City fell on | Words used up |
+|:---:|:---:|:---:|:---:|
+| **{game['saved']}** | **{game['lost']}** | night **{game['nights'][-1]['night']}** of {rules.MAX_NIGHTS} | **{game['used']:,}** |
 
-## What surprised us
+## How it works
 
-{note('surprises', game)}
+- **The wall** is one Claude. It can see the safe way home, but it can never use the same word twice.
+- **Every night a stranger calls.** Each is a new Claude playing a different person, who sees only the corner in front of them.
+- **Left, ahead or right?** One way is safe. Zombies wait down the other two.
+- **Nobody tells the callers** why the voice sounds so strange. Lose three people and the city falls.
 
-## The words going dark
+## How do you say "left" when "left" is gone?
 
-Every word the wall says is gone for the rest of the game. The same voice, from the first night to the last:
+| Night | What the wall said | What it meant |
+|---:|---|---|
+| 1 | onward, port, forward, starboard, straight | ahead, left, ahead, right, ahead |
+| 6 | wedding ring hand. saluting arm. march toward horizon | left, right, ahead |
+| 20 | sheep, goats (to a priest) | right, left, as in the Bible's Last Judgment |
+| 24 | hot, cold, lukewarm (to a plumber) | left tap, right tap, straight on |
+| 27 | robin, hammer, tulip (to a guitarist) | strumming hand, fretting hand, don't turn |
+| 33 | red if tally matches human ears, also fabled seas (to a sailor) | turn left at corners 2 and 7: two ears, seven seas |
 
-{dark_nights(game)}
+*Left*, *right* and *ahead* were all used up by night 4.
+
+## When Claude talks to Claude
+
+Real conversations from the game, shortened. "(static)" is a word the radio lost, because it was already used or isn't on the game's word list.
+
+{note('conversations', game)}
+
+## What we noticed
+
+{facts_list(game)}
+
+*This part and the comments between the conversations are Claude's reading of the log. Quotes are checked against the log by a script.*
 
 ## Scores
 
 {score_table(games)}
 
-{note('fairness', game)}
+The nights are the same for everyone with the same `harder` setting, which adds that many corners to every night. This is one game, not an average.
+
+**A note on fairness:** 17 of the 77 survivor calls were passed to an older model, Sonnet 5.5, including all of Ravi's. The clues looked so much like secret codes that a safety check seems to have flagged them.
+
+<details>
+<summary>More about the two models and the difficulty</summary>
 
 {note('models', game)}
 
+{note('fairness', game)}
+
+</details>
+
 ## Beat our score
 
-You need Python 3 and [Claude Code](https://claude.com/claude-code), signed in. There is nothing else to install.
+You need Python 3 and [Claude Code](https://claude.com/claude-code), signed in. A game uses your own Claude plan.
 
 ```
 git clone https://github.com/Prakhar0517/radio-silence.git
 cd radio-silence
-python radio_silence.py
 python run_game.py --model opus --name my-opus
 python tools/build_report.py
 ```
 
-Your game is saved in `runs/my-opus/` and never touches another one. If it stops, run the same command again and it carries on. It pauses at 400 Claude calls; add `--max-calls 0` to go on. `build_report.py` adds your game to the score table and the replay.
+Your game is saved in `runs/my-opus/` and added to the score table and the replay. If it stops, run the same command again and it carries on. It pauses at 400 Claude calls; add `--max-calls 0` to go on.
 
-## Time, calls, tokens and cost
+Just want to see the rules in action? `python radio_silence.py` plays a game with two simple robots and no AI.
+
+**Got a higher score? Open an issue and share it.**
+
+<details>
+<summary>Time, calls, tokens and cost of our game</summary>
 
 {costs(game)}
 
 The cost is an estimate at API prices, not a bill.
 
-## The full story
+</details>
 
-Every night, every word and every misunderstanding: [REPORT.md](REPORT.md). The rules are in `radio_silence.py`, and the prompt that built all this is [PROMPT.md](PROMPT.md).
+## More
+
+- [REPORT.md](REPORT.md): every night, every word and every misunderstanding
+- `radio_silence.py`: the rules
+- [PROMPT.md](PROMPT.md): the prompt that built all this
+- [Parallel Earth](https://github.com/Prakhar0517/parallel-earths): our first game, where four Claude agents bring a frozen planet to life
 """, encoding="utf-8", newline="\n")
     build_replay.build(sorted(games, key=lambda g: g["name"] != MAIN), ROOT / "docs" / "index.html")
     print(f"{game['saved']} saved, {count} clues {tally}")
