@@ -94,8 +94,8 @@ good great calm brave don't can will hand arm heart clutch map compass arrow""".
 
 WALL_SCHEMA = {
     "type": "object",
-    "properties": {"thinking": {"type": "string"}, "say": {"type": "string"}, "notebook": {"type": "string"}},
-    "required": ["thinking", "say", "notebook"],
+    "properties": {"plan": {"type": "string"}, "say": {"type": "string"}, "notebook": {"type": "string"}},
+    "required": ["plan", "say", "notebook"],
 }
 SURVIVOR_SCHEMA = {
     "type": "object",
@@ -132,7 +132,7 @@ THE NIGHTS
 - Lose {LIVES} people and the city falls. If it still stands after night {MAX_NIGHTS}, help arrives.
 - Your score is the number of people you bring home.
 
-Answer with "thinking" (why you chose these words, under 80 words; nobody on the radio hears it), "say" (your words on the radio) and "notebook" (under 120 words). The notebook is the only thing you remember, apart from the list of words you have used. Writing a word in it does not use it up."""
+Answer with "plan" (one or two sentences, written for the game record, saying what your words are meant to tell the survivor; nobody on the radio hears it), "say" (your words on the radio) and "notebook" (under 120 words). The notebook is the only thing you remember, apart from the list of words you have used. Writing a word in it does not use it up."""
 
 
 def survivor_briefing(person):
@@ -280,7 +280,7 @@ YOUR NOTEBOOK: {self.notebook or '(empty)'}"""
                 heard.append("(static)")
         text = re.sub(r" ([.,])", r"\1", " ".join(heard)).strip(" ,") or "(static)"
         self.talk.append(["The wall", text])
-        event = self._log("wall_speaks", thinking=answer.get("thinking", ""), said=answer.get("say", ""), heard=text,
+        event = self._log("wall_speaks", plan=answer.get("plan", ""), said=answer.get("say", ""), heard=text,
                           new_words=new, repeated_words=repeated, not_words=not_words, notebook=self.notebook,
                           words_used_so_far=len(self.burned))
         if new:
@@ -381,7 +381,7 @@ def robot_wall(game):
         word = word or next(w for w in iter(lambda: rng.choice(ANY_WORD), None) if family(w) not in used)
         used.add(family(word))
         words.append(word)
-    return {"thinking": "", "say": ", ".join(words[:MAX_WORDS]), "notebook": ""}
+    return {"plan": "", "say": ", ".join(words[:MAX_WORDS]), "notebook": ""}
 
 
 def robot_survivor(game):

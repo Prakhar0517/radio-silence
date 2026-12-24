@@ -39,7 +39,7 @@ If `claude -p` isn't signed in, stop and tell me. Never answer for a player. If 
 
 Your program keeps the time. Never ask a player how long it took.
 
-- `runs/<name>/log.jsonl`: one line per event with the real time. Include every report, every answer in full with its private thinking, and everything in `game.events`.
+- `runs/<name>/log.jsonl`: one line per event with the real time. Include every report, every answer in full, with the wall's plan and what the survivor understood, and everything in `game.events`.
 - For every Claude call: who was asked, model, `duration_ms`, `usage` and `total_cost_usd`. That cost is an estimate at API prices, so label it that way.
 - Keep my user name, folder paths, session IDs and keys out of the logs.
 
@@ -60,7 +60,7 @@ Don't edit `radio_silence.py`. The first full game is the result, however it end
 
 `REPORT.md` is the full story, for someone who wants every detail:
 
-1. **Every night, in order.** Who called, what the wall was thinking, what it said, what came through, what the survivor thought it meant, what they answered, where they went and how it ended. A script fills this in from the log.
+1. **Every night, in order.** Who called, the wall's plan, what it said, what came through, what the survivor thought it meant, what they answered, where they went and how it ended. A script fills this in from the log.
 2. **How the wall treated people.** Was it kind when kindness cost words? Did it use their names? Did it tell anyone that its words were running out? Did it change after someone died?
 3. **How the survivors behaved.** Who trusted the voice, who doubted it, who panicked, who guessed?
 4. **How the two understood each other.** One table of every clue for left, ahead and right that wasn't a plain direction word: the night, the word, what the wall meant, what the survivor thought, and whether it worked.
@@ -83,7 +83,7 @@ Parts 2, 3, 5 and 6 are your reading of the log. Say so, and back up every claim
 `docs/index.html` is the replay, one self-contained file that works on GitHub Pages:
 
 - The dark streets from above, drawn from each night's `points`, with the survivor walking toward the gate and zombies down the wrong streets
-- The radio conversation, with a switch to show what each side was privately thinking
+- The radio conversation, with a switch to show the wall's plan and what the survivor understood
 - A wall of every word used so far. Each word lights up when it is said, then goes dark for good
 - People who were bitten walking among the zombies on later nights, with their names
 - Night number, people saved, people lost and words used
