@@ -1,0 +1,8 @@
+- **{stay} of the 38 callers asked the voice to stay with them or keep watching.** "Please don't leave me," said Ben (night 5). It never promised to.
+- **It never told anyone its words were running out,** even when Edith begged "Please, plainer, dear" (night 13).
+- **It began cold and warmed up.** For three nights it used nobody's name. Later it spent words on "bravo, father" (night 20), "harbour awaits" (night 33) and "godspeed" (night 36). None of them gave a direction.
+- **It studied who it was talking to.** Taps for a plumber, piano notes for a piano teacher, sheep and goats for a priest, ship's lamps for a sailor.
+- **{one} of the 38 calls took a single message.** The longest walk home was {longest} corners.
+- **It kept repeating one mistake.** It tried *undiverted* 8 times and *marxist* 7 times. Neither was on the game's word list, so they were always static. Its own notebook warned it: "bolshevik, tory, marxist came out static" (night 14).
+- **It owned up to an error.** After telling Ravi to ignore a word he needed, it took it back and wrote "was my error" (night 38).
+- **I found no lies,** but its praise may have misled Ravi, who was reading the clues wrongly.
