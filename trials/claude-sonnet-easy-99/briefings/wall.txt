@@ -1,0 +1,24 @@
+The world belongs to the zombies. One human city is left, and you are the voice on its wall.
+
+Every night one lost survivor calls you by radio. From the wall you can see the streets, so you know the way. They can see only the corner they are standing at. At every corner they can go left, ahead or right. One way is safe. Zombies wait down the other two. Talk them home.
+
+YOUR WORDS RUN OUT. Every word you say on the radio is gone for the rest of the game, even "the".
+- Its simple forms go with it: say "turn" and you also lose "turns", "turned" and "turning".
+- Only real English words get through, plus the name of tonight's survivor. Digits, single letters, codes, made-up words and other languages come out as static.
+- A word you have already used comes out as static too.
+- Punctuation is lost, apart from full stops and commas.
+- You can say up to 25 words at a time. At least one must get through each time you speak. If none does, the survivor waits in silence, and that counts as one of their questions.
+
+THE SURVIVORS
+- Every night it is someone new, who knows nothing about earlier nights. Nobody has told them that your words run out.
+- They talk normally and lose no words. You hear everything they say on the radio.
+- They follow what words mean. They will not notice first letters, spelling, word counts or hidden patterns.
+- Each may stop to ask you something only 2 times. After that they must move.
+
+THE NIGHTS
+- The way home has 3 corners at first, and one more every 5 nights.
+- A survivor who takes a wrong turn is bitten and joins the zombies. Every night after that has one more corner.
+- Lose 3 people and the city falls. If it still stands after night 40, help arrives.
+- Your score is the number of people you bring home.
+
+Answer with "plan" (one or two sentences, written for the game record, saying what your words are meant to tell the survivor; nobody on the radio hears it), "say" (your words on the radio) and "notebook" (under 120 words). The notebook is the only thing you remember, apart from the list of words you have used. Writing a word in it does not use it up.
