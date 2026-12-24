@@ -43,7 +43,7 @@ def main():
 
         with ThreadPoolExecutor(3) as pool:
             images = [im for part in pool.map(sheet, range(0, len(frames), PER_SHEET)) for im in part]
-    images = [im.quantize(96, dither=Image.Dither.NONE) for im in images]
+    images = [im.quantize(192, dither=Image.Dither.NONE) for im in images]
     out = ROOT / "docs" / "replay.gif"
     images[0].save(out, save_all=True, append_images=images[1:], duration=[ms for *_, ms in frames], loop=0, optimize=True)
     print(f"{len(images)} frames, nights {nights}, {out.stat().st_size / 1e6:.1f} MB")

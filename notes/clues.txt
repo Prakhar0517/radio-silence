@@ -1,0 +1,76 @@
+# Which corners each clue was for. The rest of the table comes from the log. Format: see clues() in tools/build_report.py
+1.1 | onward @ 1 | port @ 2 | starboard @ 4
+2.1 | advance @ 1 | proceed @ 2 | sinistral @ 3 | dextral @ 4 | anticlockwise @ 5
+3.1 | clockwise @ 1 | continue @ 2 | larboard @ 4
+3.2 | heart side @ 4 | follow nose @ 5
+4.1 | twice, walk like pawns @ 1-2 | as white @ 3 | replay your opening move @ 5
+4.2 | castle short @ 3 | go where eyes point @ 5
+5.1 | frontward @ 1 | west @ 2 | ditto @ 3 | front @ 4 | east @ 5
+6.1 | wedding ring hand @ 1 | saluting arm @ 2 | march toward horizon @ 3 | repeat second maneuver @ 4 | duplicate initial one @ 5 | handshake @ 6
+7.1 | synonym for correct @ 1 | middle road @ 2 | same again @ 3 | whatever was chosen originally @ 4 | that once more @ 5 | its opposite @ 6
+8.1 | gauche @ 1 | centre stage @ 2 | encore (static) direction @ 3 | antonym of wrong @ 4 | midway path @ 5 | whichever fingers most people write with @ 6
+8.2 | southpaw @ 3
+9.1 | zero steering @ 1 | clutch foot @ 2 | accelerator @ 3 | neither indicator, two helpings @ 4-5 | throttle @ 6
+10.1 | typical pencil grip, couple bends @ 1-2 | wristwatch @ 3 | beeline @ 4 | heartbeat location, double dose @ 5-6
+11.1 | motoring lane @ 1 | unswerving pair @ 2-3 | socialist politicians wing @ 4 | undeviating @ 5 | van nearside @ 6 | press directly @ 7
+11.2 | motorists drive upon this flank @ 1 | unfaltering duo @ 2-3 | unbending @ 5 | unwavering @ 7
+12.1 | both earliest, conservative @ 1-2 | pass through @ 3 | carry beyond @ 6 | communist @ 7
+12.2 | neutral, persevere @ 6
+12.3 | republican @ 5 | stride forth @ 6
+12.4 | now nine, liberal @ 4 | three @ 5 | twelve, noon, uninterrupted @ 6 | progressive, labour @ 7
+12.5 | accurate, autograph signing mitt @ 5 | maintain course, zigzag nowhere @ 6 | wherever sunset sits when gazing arctic @ 7
+13.1 | twin cardiac rulings @ 1-2 | sunrise @ 3 | bridal jewellery placement @ 4 | travel (static) across dual intersections @ 5-6 | sinister @ 7
+13.2 | do likewise @ 2 | stay unswayed @ 6
+13.3 | swearing witnesses raise which palm @ 3 | trust ticker @ 4 | toes aim truly @ 5 | copy previous @ 6 | drumming chest organ @ 7
+14.1 | camera shutter buttons @ 1 | similarly @ 2 | traffic customs @ 3 | obey unicorn horns @ 4 | replicate @ 5 | photographers trigger thumb @ 6 | reverse @ 7
+14.2 | linear @ 4 | headfirst @ 5 | traditionalist @ 6
+14.3 | counterclockwise @ 3 | those guesses sound excellent @ 4-6 | widdershins, what radicals favour @ 7
+15.1 | lefty @ 1 | headlong @ 2 | verso @ 3 | dexter @ 4 | lengthwise @ 5 | recto @ 6 | midmost @ 7
+16.1 | midline equals sprinting @ 3,5,6 | spleen @ 1 | liver @ 2 | sternum @ 3 | appendix @ 4 | navel @ 5 | chin @ 6
+16.2 | stomach @ 7 | gallbladder @ 8
+17.1 | debit @ 1 | credit @ 2 | levorotatory @ 3
+17.2 | upward @ 4 | liabilities @ 5 | skyward @ 6 | equity @ 7 | assets @ 8
+18.1 | bicycle kickstand @ 1 | uphill @ 2 | mathematically, minus @ 4 | up @ 5 | vertical @ 6 | piano bass @ 7 | identical @ 8
+18.2 | drivetrain, usually dominant @ 3 | altitude, skyscrapers, unchanged trajectory @ 2,5,6 | caboose mirrors penultimate @ 8
+19.1 | negative @ 1 | windshield, thrice @ 2-4 | positive @ 5 | nonstop @ 6 | subtraction, reprise @ 7-8
+19.2 | deduct @ 8
+20.1 | amid @ 1-2 | sheep, solo @ 3 | goats @ 4-5 | central @ 6-7 | damned @ 8
+20.2 | wicked @ 5 | between @ 6 | betwixt @ 7 | unrighteous @ 8
+21.1 | deuce court, twosome @ 1-2 | approach net @ 3 | advantage box @ 4 | ordinary forehand, brace @ 5-6 | greeting limb @ 9
+21.2 | midfield, duet @ 7-8 | running frontally, without swerving @ 7-8
+22.1 | low @ 3 ~ left | soprano @ 4 ~ right | treble @ 5 ~ right | deep @ 6 ~ left | baritone @ 7 ~ left | high @ 8 ~ right | descending @ 9 ~ left
+23.1 | medial structures, no deviation @ 1,2,4,9 | trachea @ 1 | umbilicus @ 2 | cecum @ 3 | uvula @ 4 | tricuspid @ 5 | vermiform @ 6 | sigmoid @ 7 | xiphoid @ 9
+23.2 | mitral @ 8 | hepatic @ 10
+24.1 | cold @ 1 | hot @ 2 | scalding @ 3 | icy @ 4 | chilly @ 5 | steaming @ 6 | freezing @ 7 | boiling @ 8 | roasting @ 9 | lukewarm @ 10
+25.1 | cakes, leftward @ 2,4 | pies, rightward @ 1,8 | loaves, avoid detours @ 3,5-7,9-10 | tart @ 1 | cupcake @ 2 | bagel @ 3 | sponge @ 4 | ciabatta @ 5 | baguette @ 6 | sourdough @ 7 | quiche @ 8 | focaccia @ 9 | pumpernickel @ 10
+26.1 | fruit signifies rightmost @ 1,6,10 | animals leftmost @ 2,7,9,11 | mango @ 1 | tiger @ 2 | carrot @ 3 | onion @ 4 | potato @ 5 | banana @ 6 | horse @ 7 | cabbage @ 8 | zebra @ 9 | cherry @ 10 | rabbit @ 11
+26.2 | keep heading unaltered, never rotating @ 3-5,8
+27.1 | birds imply strumming extremity @ 1,5,7,10,11 | tools suggest fretting paw @ 2,4,8 | flowers forbid pivoting @ 3,6,9 | robin @ 1 | hammer @ 2 | tulip @ 3 | wrench @ 4 | sparrow @ 5 | daisy @ 6 | eagle @ 7 | chisel @ 8 | orchid @ 9 | parrot @ 10 | pigeon @ 11
+28.1 | spices are lady (static) torch fist @ 2,3,7,10 | fish her tablet @ 1,4 | trees refuse swiveling @ 5,6,8,9,11 | salmon @ 1 | cumin @ 2 | paprika @ 3 | trout @ 4 | oak @ 5 | maple @ 6 | nutmeg @ 7 | birch @ 8 | willow @ 9 | cinnamon @ 10 | cedar @ 11
+29.1 | moderates @ 1 | royalists @ 4 | monarchists @ 6 | anarchists @ 8 | pragmatists @ 10 | fascists @ 11
+29.2 | reactionaries @ 6 | centrists @ 7 | independents @ 10 | nationalists @ 11
+29.3 | gems occident @ 2,3,5,8,9 | instruments orient @ 4,6,11 | furniture polestar @ 7,10 | ruby @ 2 | emerald @ 3 | violin @ 4 | pearl @ 5 | flute @ 6 | sofa @ 7 | opal @ 8 | topaz @ 9 | wardrobe @ 10 | trumpet @ 11
+30.1 | clothing loosens screws @ 1,5,10 | countries tighten @ 3,4,9,11 | weather twists nothing @ 2,6-8 | scarf @ 1 | rain @ 2 | glove @ 5 | snow @ 6 | fog @ 7 | thunder @ 8 | japan @ 9 | sweater @ 10
+30.2 | china @ 3 | turkey @ 4 | hat @ 5 | hail @ 6 | sleet @ 7 | drizzle @ 8 | brazil @ 9 | boot @ 10 | guinea @ 11
+31.1 | metals, westerly @ 5,9 | dances, easterly @ 2,4,7,11 | silk @ 1 | waltz @ 2 | linen @ 3 | tango @ 4 | copper @ 5 | velvet @ 6 | polka @ 7 | denim @ 8 | iron @ 9 | satin @ 10 | rumba @ 11 | tweed @ 12
+32.1 | cheddar @ 1 | brie @ 3 | mars @ 4 | feta @ 7 | amazon @ 8
+32.2 | dairy, perfect @ 1 | swap others @ 2 | mozzarella @ 3 | ricotta @ 7
+32.4 | brook @ 2 | creek @ 9 | stream @ 10
+33.1 | steady always, helm amidships @ 1,3-6,8-11 | red if tally matches human ears @ 2 | fabled seas @ 7 | jade, holy apostles @ 12
+33.2 | fore @ 13 | bowsprit leading @ 13
+34.1 | golf @ 1 | wasp @ 2 | coffee @ 3 | beetle @ 4 | beer @ 5 | rugby @ 6 | hockey @ 7 | wine @ 8 | ant @ 9 | cocoa @ 10 | tennis @ 11 | soccer @ 12 | milk @ 13
+34.2 | beverages resemble backspacing cursors @ 3,5,8,10,13 | contrariwise @ 2,4,9 | barge along, curving nowise @ 1,6,7,11,12
+35.1 | shirt @ 1 | doctor @ 2 | nurse @ 3 | jacket @ 4 | skirt @ 5 | sock @ 6 | sword @ 7 | spear @ 8 | farmer @ 9 | dagger @ 10 | baker @ 11 | blouse @ 12 | shoe @ 13
+35.2 | garments, pursue nostrils @ 1,4-6,12,13 | english paragraphs flow thus @ 2,3,9,11 | weapons, conversely @ 7,8,10
+36.1 | spoon @ 1 | church @ 2 | kettle @ 3 | plate @ 4 | library @ 5 | bus @ 6 | saucer @ 7 | truck @ 8 | ladle @ 9 | bowl @ 10 | museum @ 11 | school @ 12 | mug @ 13 | whisk @ 14
+36.2 | buildings, pacific edge @ 2,5,11,12 | kitchenware, chase thine snout @ 1,3,4,7,9,10,13,14
+37.1 | uncle @ 1 | lion @ 2 | blue @ 3 | yellow @ 4 | monkey @ 5 | aunt @ 6 | purple @ 7 | pink @ 8 | camel @ 9 | elephant @ 10 | brown @ 11 | donkey @ 12 | cousin @ 13 | nephew @ 14
+37.2 | relatives, windscreen @ 1,6,13,14 | creatures, (static) kerbside @ 2,5,9,10,12 | hues, offside, quarter past @ 3,4,7,8,11
+# "!" marks a right move made for the wrong reason: Ravi went ahead three times because he misread the list.
+38.1 | whale @ 4 ! | black @ 5 | shark @ 6 | dolphin @ 7 | grey @ 9 | giraffe @ 10 | crimson @ 11 | scarlet @ 13 | shades off @ 5,9,11,13
+38.2 | pilot @ 1 ! | chef @ 2 ! | lawyer @ 3 ! | toffee @ 4 ! | circle @ 5 | fudge @ 6 | lollipop @ 7 | plumber @ 8 | triangle @ 9 | chocolate @ 10 | oval @ 11 | dentist @ 12 | hexagon @ 13 | barber @ 14 | shapes knife wielding @ 5,9,11,13
+38.3 | careers represent such behaviour @ 1-3 !
+38.4 | professionals, recent movement @ 2-3 ! | candy, batsmen legs @ 4 ! | diagrams, dinner eating knuckles @ 5
+38.5 | desserts onside @ 4 ! | figures vice versa @ 5
+38.6 | yummy goodies @ 4 ! | husbands marriage bands @ 4 ! | majority (static) biceps @ 5 | tradesmen, zoom frontage @ 8,12,14
+38.7 | rectangle @ 5 | blades, slicing steaks, scissors @ 5

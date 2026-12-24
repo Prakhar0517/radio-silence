@@ -1,0 +1,1 @@
+One Claude on the wall brought 35 strangers home by radio, losing every word it spoke. By night 4 it had already spent *left*, *right* and *ahead*, so it steered people by wedding rings, bathroom taps and cakes. It lost its third person, a cricket commentator named Ravi, on night 38, two nights before help would have arrived.

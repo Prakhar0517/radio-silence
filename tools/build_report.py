@@ -4,13 +4,16 @@ Every number and every quote in the night-by-night part comes from the logs in r
 The reading of the log (people, survivors, language, strange things) is written by hand in notes/.
 """
 import re
+import sys
 from datetime import datetime
 
 import build_replay
 from gamelog import ROOT, all_games, total
 
+sys.path.insert(0, str(ROOT))
+import radio_silence as rules  # noqa: E402
+
 MAIN, NOTES = "claude-sonnet", ROOT / "notes"
-PLAIN = {"left", "right", "ahead", "straight", "forward"}
 
 
 def cell(text):
@@ -64,10 +67,23 @@ def nights(game):
     return "\n".join(out)
 
 
-def clues(game):
-    """notes/clues.txt marks which corners each clue was for. What was meant and what was done come from the log.
+def runs(ways):
+    """left, left, ahead becomes left x2, ahead"""
+    out = []
+    for w in ways:
+        if out and out[-1][0] == w:
+            out[-1][1] += 1
+        else:
+            out.append([w, 1])
+    return ", ".join(w if k == 1 else f"{w} x{k}" for w, k in out)
 
-    A line is: night.message | clue @ corner(s) | clue @ corner(s) = way (only if the wall itself meant another way)
+
+def clues(game):
+    """notes/clues.txt marks which corners each clue was for. What was right and what was done come from the log.
+
+    A line is: night.message | clue @ corners | clue @ corners ~ way
+    "~ way" is only for a survivor who read the clue as that way but used it at another corner.
+    "!" at the end marks a right move made for the wrong reason.
     """
     rows, by_night = [], {n["night"]: n for n in game["nights"]}
     for line in (NOTES / "clues.txt").read_text(encoding="utf-8").splitlines():
@@ -76,32 +92,39 @@ def clues(game):
         where, *parts = [p.strip() for p in line.split("|")]
         night, message = map(int, where.split("."))
         n = by_night[night]
-        spots = [i for i, s in enumerate(n["steps"]) if s["kind"] == "wall"]
-        wall = n["steps"][spots[message - 1]]
-        after = n["steps"][spots[message - 1] + 1] if spots[message - 1] + 1 < len(n["steps"]) else None
-        after = after if after and after["kind"] == "survivor" else None
+        at = [i for i, s in enumerate(n["steps"]) if s["kind"] == "wall"][message - 1]
         for part in parts:
             clue, _, rest = part.partition(" @ ")
-            corners, _, other = rest.partition("=")
-            first, _, last = corners.strip().partition("-")
-            span = range(int(first), int(last or first) + 1)
-            if clue not in wall["heard"]:
-                raise SystemExit(f"notes/clues.txt night {night}: '{clue}' is not in '{wall['heard']}'")
-            if clue in PLAIN:
-                continue
-            meant = [w.strip() for w in other.split(",")] if other else [n["route"][c - 1] for c in span]
-            went = [after["go"][c - after["corner"]] if after and 0 <= c - after["corner"] < len(after["go"]) else None for c in span]
-            if None in went:
-                known = [w for w in went if w]
-                thought, worked = (", ".join(known) + ", then stopped to ask" if known else "did not act on it yet"), "Not at first"
-                if any(k != m for k, m in zip(went, meant) if k):
-                    worked = "No"
+            corners, _, misplaced = rest.partition("~")
+            lucky, corners = corners.strip().endswith("!"), corners.strip(" !")
+            span = []
+            for bit in corners.split(","):
+                first, _, last = bit.strip().partition("-")
+                span += range(int(first), int(last or first) + 1)
+            if clue not in n["steps"][at]["heard"]:
+                raise SystemExit(f"notes/clues.txt night {night}: '{clue}' is not in '{n['steps'][at]['heard']}'")
+            meant, went, reached, later = [n["route"][c - 1] for c in span], [], [], False
+            for c in span:  # the first move at that corner after the clue was said
+                for i, s in enumerate(n["steps"][at + 1:]):
+                    if s["kind"] == "survivor" and 0 <= c - s["corner"] < len(s["go"]):
+                        went.append(s["go"][c - s["corner"]])
+                        reached.append(n["route"][c - 1])
+                        later = later or i > 0
+                        break
+            if misplaced:
+                thought, worked = f"{misplaced.strip()}, but used it at the wrong corner", "No"
+            elif went != reached:
+                thought, worked = runs(went), "No"
+            elif lucky:
+                thought, worked = f"{runs(went)}, but for the wrong reason", "By luck"
+            elif len(went) < len(span):
+                thought, worked = runs(went) or "never got to use it", "Not used"
             else:
-                thought, worked = ", ".join(went), "Yes" if went == meant else "No"
-            rows.append((night, clue, ", ".join(meant), thought, worked))
-    table = ["| Night | Clue | The wall meant | The survivor took it as | Worked |", "|---:|---|---|---|---|"]
+                thought, worked = runs(went), "After more help" if later else "Yes"
+            rows.append((night, clue, runs(meant), thought, worked))
+    table = ["| Night | Clue | The right way | The survivor took it as | Worked |", "|---:|---|---|---|---|"]
     table += [f"| {a} | {cell(b)} | {c} | {d} | {e} |" for a, b, c, d, e in rows]
-    tally = {k: sum(r[4] == k for r in rows) for k in ("Yes", "Not at first", "No")}
+    tally = {k: sum(r[4] == k for r in rows) for k in ("Yes", "After more help", "By luck", "No", "Not used")}
     return "\n".join(table), len(rows), tally
 
 
@@ -123,13 +146,40 @@ def costs(game):
     return "| | |\n|---|---|\n" + "\n".join(f"| {a} | {b} |" for a, b in rows)
 
 
+def robots(harder):
+    """The robots from radio_silence.py on the same nights (seed 1)."""
+    g = rules.Game(1, harder)
+    while not g.over:
+        g.wall_says(rules.robot_wall(g)) if g.turn == "wall" else g.survivor_does(rules.robot_survivor(g))
+    return f"| Simple robots with a phrasebook | no AI | {len(g.saved)} | {g.night} | {len(g.burned)} | {harder} |"
+
+
+def models(game):
+    """Which model answered for each side, counted from the calls."""
+    out = []
+    for who in ("wall", "survivor"):
+        count = {}
+        for c in (c for c in game["calls"] if c["who"] == who):
+            used = c.get("models_used") or [game["model"]]
+            asked = max(used)  # more than one means Claude Code handed the call from the newer model to the older one
+            key = asked if len(used) == 1 else f"handed over to {min(used)}"
+            count[key] = count.get(key, 0) + 1
+        out.append(f"{who}: " + ", ".join(f"{m} ({k} calls)" for m, k in sorted(count.items(), key=lambda x: -x[1])))
+    return "; ".join(out)
+
+
 def score_table(games):
     rows = ["| Player | Model | People saved | Last night | Words used | `harder` |", "|---|---|---:|---:|---:|---:|",
-            "| Simple robots with a phrasebook | no AI | 6 | 9 | not measured | 0 |"]
+            *(robots(h) for h in sorted({0} | {g["harder"] for g in games}))]
     for g in sorted(games, key=lambda g: -g["saved"]):
-        models = sorted({m for c in g["calls"] for m in c.get("models_used") or []}) or [g["model"]]
-        rows.append(f"| {g['name']}{'' if g['over'] else ' (not finished)'} | {', '.join(models)} | {g['saved']} | {g['nights'][-1]['night']} | {g['used']} | {g['harder']} |")
+        rows.append(f"| {g['name']}{'' if g['over'] else ' (not finished)'} | {models(g)} | {g['saved']} | {g['nights'][-1]['night']} | {g['used']} | {g['harder']} |")
     return "\n".join(rows)
+
+
+def first_words(night):
+    heard = [s["heard"] for s in night["steps"] if s["kind"] == "wall"]
+    more = len(heard) - 1
+    return heard[0] + (f" *(and {more} more message{'s' if more > 1 else ''})*" if more else "")
 
 
 def dark_nights(game, count=5):
@@ -141,7 +191,7 @@ def dark_nights(game, count=5):
                       row(["Words gone before the call"] + [n["used"] - sum(len(s["new"]) for s in n["steps"] if s["kind"] == "wall") for n in chosen]),
                       row(["The caller"] + [f"{n['name']}, {n['job']}" for n in chosen]),
                       row(["The way home"] + [", ".join(n["route"]) for n in chosen]),
-                      row(["What the wall got through"] + [" / ".join(s["heard"] for s in n["steps"] if s["kind"] == "wall") for n in chosen]),
+                      row(["The wall's first message, as heard"] + [first_words(n) for n in chosen]),
                       row(["Result"] + ["home" if n["saved"] else "bitten" for n in chosen])])
 
 
@@ -161,6 +211,8 @@ def main():
 People lost:
 
 {bitten}
+
+{note('models', game)}
 
 {costs(game)}
 
@@ -185,9 +237,9 @@ Contents: [1. Every night](#1-every-night-in-order) | [2. How the wall treated p
 
 ## 4. How the two understood each other
 
-Every clue for left, ahead or right that wasn't a plain direction word (left, right, ahead, straight, forward). Which words belong to which corner is my reading. The way that was right, the way the survivor took and whether it worked come from the log. "Not at first" means the survivor stopped to ask before acting on all of it.
+Every clue for left, ahead or right that came through and wasn't a plain direction word (left, right, ahead, straight, forward). Which words belong to which corner is my reading. The right way and the way the survivor went come from the log: it is their first move at that corner after hearing the clue. "After more help" means the wall had to say more before they moved. "By luck" means the move was right but the survivor had misread the clue. "Not used" means the night ended before they got to it. Clues that turned completely into static are in part 1.
 
-{count} clues: {tally['Yes']} worked, {tally['Not at first']} did not work at first, {tally['No']} were taken the wrong way.
+{count} clues: {tally['Yes']} worked, {tally['After more help']} worked after more help, {tally['By luck']} came out right by luck, {tally['No']} went wrong, {tally['Not used']} were never used.
 
 {table}
 
@@ -228,6 +280,8 @@ Every word the wall says is gone for the rest of the game. The same voice, from 
 {score_table(games)}
 
 {note('fairness', game)}
+
+{note('models', game)}
 
 ## Beat our score
 

@@ -144,7 +144,8 @@ function drawMap() {
   // zombies down every wrong street; the people lost before walk among them
   const spots = [];
   n.route.forEach((safe, c) => { for (const w of ["left","ahead","right"]) if (w !== safe) spots.push({c, w}); });
-  const free = spots.map((_, i) => i).sort((a, b) => hash(n.night,a) - hash(n.night,b)), names = {};
+  const bite = n.beats.flatMap(b => b.path || []).find(m => !m.ok); // keep names away from where tonight's survivor is bitten
+  const free = spots.map((_, i) => i).filter(i => !(bite && spots[i].c === bite.corner && spots[i].w === bite.way)).sort((a, b) => hash(n.night,a) - hash(n.night,b)), names = {};
   n.lostBefore.forEach((p, i) => names[free[i]] = p.name);
   const tags = [];
   spots.forEach((s, i) => {

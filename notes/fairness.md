@@ -1,0 +1,1 @@
+The nights are the same for everyone with the same `harder` setting. `harder` adds that many corners to every night, so compare games with the same number. It was set to 2 after three hard trials in which everyone got home, before the real game began. Trials are in `trials/` and don't count. This is one game, not an average.
